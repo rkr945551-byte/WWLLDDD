@@ -1,0 +1,291 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile record for a WWLLDDD user (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[a-z0-9_.]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "isPrivate": { "type": "boolean" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "postsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "displayName",
+        "bio",
+        "photoUrl",
+        "isPrivate",
+        "followersCount",
+        "followingCount",
+        "postsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII and notification preferences accessible only to the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "notificationsEnabled": { "type": "boolean" },
+        "showActivityStatus": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "notificationsEnabled", "showActivityStatus", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Follower relationship stored under the followed user.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followerUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "followerDisplayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "followerPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followerUsername", "followerDisplayName", "followerPhotoUrl", "createdAt"]
+    },
+    "FollowingEdge": {
+      "title": "FollowingEdge",
+      "description": "Following relationship stored under the follower user.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "targetDisplayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "targetPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "targetIsPrivate": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetId", "targetUsername", "targetDisplayName", "targetPhotoUrl", "targetIsPrivate", "createdAt"]
+    },
+    "FollowRequest": {
+      "title": "FollowRequest",
+      "description": "Pending follow request for a private profile.",
+      "type": "object",
+      "properties": {
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "requesterDisplayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "requesterPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterId", "requesterUsername", "requesterDisplayName", "requesterPhotoUrl", "status", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Photo, video, or vertical Reel post stored under its author.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "authorDisplayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "isPrivateAuthor": { "type": "boolean" },
+        "kind": { "type": "string", "enum": ["post", "reel"] },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "coverUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "caption": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "location": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "authorId",
+        "authorUsername",
+        "authorDisplayName",
+        "authorPhotoUrl",
+        "isPrivateAuthor",
+        "kind",
+        "mediaType",
+        "mediaUrl",
+        "coverUrl",
+        "caption",
+        "location",
+        "likesCount",
+        "commentsCount",
+        "sharesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "User like record on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a post or reel.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "authorPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorPhotoUrl", "text", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Activity notification delivered to a user.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "actorPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "follow_request", "follow_accept", "share", "message"] },
+        "postId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "postAuthorId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "previewText": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientId",
+        "actorId",
+        "actorUsername",
+        "actorPhotoUrl",
+        "type",
+        "postId",
+        "postAuthorId",
+        "previewText",
+        "read",
+        "createdAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct message conversation between two WWLLDDD users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 257, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "userAId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userAUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "userADisplayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "userAPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "userBId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userBUsername": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "userBDisplayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "userBPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "lastMessage": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "lastSenderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "participantIds",
+        "userAId",
+        "userAUsername",
+        "userADisplayName",
+        "userAPhotoUrl",
+        "userBId",
+        "userBUsername",
+        "userBDisplayName",
+        "userBPhotoUrl",
+        "lastMessage",
+        "lastSenderId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a direct message thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "sharedPostId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "sharedPostAuthorId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "sharedPostMediaUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "sharedPostCaption": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderId",
+        "text",
+        "sharedPostId",
+        "sharedPostAuthorId",
+        "sharedPostMediaUrl",
+        "sharedPostCaption",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles for discovery, follow counts, and privacy status."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only PII and notification settings."
+    },
+    "/users/{userId}/followers/{followerId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Approved followers of a user."
+    },
+    "/users/{userId}/following/{targetId}": {
+      "schema": { "$ref": "#/entities/FollowingEdge" },
+      "description": "Accounts that a user follows."
+    },
+    "/users/{userId}/followRequests/{requesterId}": {
+      "schema": { "$ref": "#/entities/FollowRequest" },
+      "description": "Pending follow requests for private accounts."
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "User-authored photo posts, video posts, and Reels."
+    },
+    "/users/{userId}/posts/{postId}/likes/{likerId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Likes on a post or reel."
+    },
+    "/users/{userId}/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on a post or reel."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifications delivered to the user."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Direct message thread metadata between two users."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a direct message thread."
+    }
+  }
+}

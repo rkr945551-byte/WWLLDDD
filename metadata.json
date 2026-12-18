@@ -1,0 +1,6 @@
+{
+  "name": "WWLLDDD",
+  "description": "Pure black monochrome social media app for photo and video posts, vertical Reels, real-time chat, notifications, and public or private profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

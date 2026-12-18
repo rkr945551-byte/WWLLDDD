@@ -1,0 +1,74 @@
+name: Build WWLLDDD Android APK
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Optional deployed WWLLDDD server URL for device media uploads'
+        required: false
+        default: ''
+
+jobs:
+  build-apk:
+    name: Build Installable Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/build.gradle', 'android/app/build.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check and build web bundle
+        env:
+          VITE_API_BASE_URL: ${{ github.event.inputs.api_base_url || vars.VITE_API_BASE_URL || '' }}
+          VITE_PUBLIC_APP_URL: ${{ github.event.inputs.api_base_url || vars.VITE_PUBLIC_APP_URL || '' }}
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x android/gradlew
+
+      - name: Build installable Android APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK artifact
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk WWLLDDD-android.apk
+
+      - name: Upload WWLLDDD APK to Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WWLLDDD-android-apk
+          path: WWLLDDD-android.apk
+          retention-days: 30
